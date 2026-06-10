@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Intel — 公司+岗位智能查询</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="bg-layer">
+        <div class="bg-grain"></div>
+        <div class="bg-gradient-orb orb-1"></div>
+        <div class="bg-gradient-orb orb-2"></div>
+        <div class="bg-grid"></div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-top">
+                <div class="logo-group">
+                    <span class="logo-mark">◆</span>
+                    <h1 class="logo-text">Company <em>Intel</em></h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-ghost" id="btnQuickSearch" title="划词查询">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                        <span>划词</span>
+                    </button>
+                    <button class="btn-ghost" id="btnKbManage" title="自建资料库">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        <span>资料库</span>
+                    </button>
+                    <button class="btn-ghost" id="btnLlmSettings" title="LLM API 设置">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </button>
+                    <button class="btn-ghost" id="btnAbout" title="关于">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    </button>
+                </div>
+            </div>
+            <p class="header-subtitle">搜索公司 + 岗位，一键获取业务速览、融资动态、口碑、薪资与面试题</p>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="search-card">
+                <div class="search-row">
+                    <div class="search-field">
+                        <label for="companyInput" class="field-label">
+                            <span class="label-icon">🏢</span> 公司名称
+                        </label>
+                        <div class="input-wrapper">
+                            <input
+                                type="text"
+                                id="companyInput"
+                                placeholder="输入公司名称，如：字节跳动、Alibaba..."
+                                autocomplete="off"
+                                autocapitalize="off"
+                            >
+                            <div class="input-suffix">
+                                <span class="suffix-badge" id="companySource"></span>
+                            </div>
+                        </div>
+                        <div class="suggestions-dropdown" id="companySuggestions"></div>
+                    </div>
+                    <div class="search-field">
+                        <label for="positionInput" class="field-label">
+                            <span class="label-icon">💼</span> 目标岗位
+                        </label>
+                        <div class="input-wrapper">
+                            <input
+                                type="text"
+                                id="positionInput"
+                                placeholder="如：软件工程师、产品经理、算法..."
+                                autocomplete="off"
+                            >
+                            <div class="input-suffix">
+                                <span class="suffix-badge" id="positionSource"></span>
+                            </div>
+                        </div>
+                        <div class="suggestions-dropdown" id="positionSuggestions"></div>
+                    </div>
+                    <div class="web-toggle">
+                        <label class="toggle-switch" title="开启后实时联网搜索最新信息">
+                            <input type="checkbox" id="webSearchToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">联网</span>
+                    </div>
+                    <button class="btn-search" id="btnSearch">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <span>查询</span>
+                    </button>
+                </div>
+                <div class="search-hints">
+                    <span>试试：</span>
+                    <button class="hint-chip" data-company="字节跳动" data-position="算法工程师">字节 · 算法</button>
+                    <button class="hint-chip" data-company="腾讯" data-position="产品经理">腾讯 · 产品</button>
+                    <button class="hint-chip" data-company="华为" data-position="芯片设计">华为 · 芯片</button>
+                    <button class="hint-chip" data-company="小红书" data-position="运营">小红书 · 运营</button>
+                    <button class="hint-chip" data-company="美团" data-position="软件工程师">美团 · 开发</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status Bar -->
+        <div class="status-bar" id="statusBar">
+            <span class="status-text">就绪 — 内置 <strong id="statusDbCount">10</strong> 家公司数据，支持自建资料库扩充</span>
+            <span class="status-divider">·</span>
+            <span class="status-text" id="statusTimestamp"></span>
+        </div>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection">
+            <!-- Loading State -->
+            <div class="loading-state" id="loadingState">
+                <div class="loading-pulse"></div>
+                <p>正在检索数据<span class="loading-dots"></span></p>
+            </div>
+
+            <!-- Error State -->
+            <div class="error-state" id="errorState">
+                <div class="error-icon">!</div>
+                <h3>查询出错</h3>
+                <p id="errorMessage"></p>
+                <button class="btn-retry" id="btnRetry">重新尝试</button>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState">
+                <div class="empty-illustration">
+                    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                </div>
+                <h3>输入公司名称和岗位，开始查询</h3>
+                <p>支持模糊搜索，系统会自动匹配最接近的公司和岗位</p>
+            </div>
+
+            <!-- Results Content -->
+            <div class="results-content" id="resultsContent">
+                <!-- Result Header -->
+                <div class="result-header" id="resultHeader">
+                    <div class="result-company-badge">
+                        <span class="company-avatar" id="resultAvatar"></span>
+                        <div>
+                            <h2 id="resultCompanyName"></h2>
+                            <span class="result-meta" id="resultMeta"></span>
+                        </div>
+                    </div>
+                    <div class="result-data-source" id="resultSource"></div>
+                </div>
+
+                <!-- Card Grid -->
+                <div class="card-grid">
+                    <!-- Card 1: Business Overview -->
+                    <article class="intel-card card-business" id="cardBusiness">
+                        <div class="card-accent"></div>
+                        <div class="card-header">
+                            <span class="card-icon">📊</span>
+                            <h3>公司业务速览</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="business-meta" id="businessMeta"></div>
+                            <p class="business-desc" id="businessDesc"></p>
+                        </div>
+                    </article>
+
+                    <!-- Card 2: Funding & News -->
+                    <article class="intel-card card-news" id="cardNews">
+                        <div class="card-accent"></div>
+                        <div class="card-header">
+                            <span class="card-icon">📰</span>
+                            <h3>融资与动态</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="funding-block" id="fundingBlock"></div>
+                            <div class="news-timeline" id="newsTimeline"></div>
+                        </div>
+                    </article>
+
+                    <!-- Card 3: Reputation -->
+                    <article class="intel-card card-reputation" id="cardReputation">
+                        <div class="card-accent"></div>
+                        <div class="card-header">
+                            <span class="card-icon">💬</span>
+                            <h3>口碑摘要</h3>
+                            <div class="score-badge" id="scoreBadge"></div>
+                        </div>
+                        <div class="card-body">
+                            <p class="reputation-summary" id="reputationSummary"></p>
+                            <div class="pros-cons">
+                                <div class="pros-block" id="prosBlock"></div>
+                                <div class="cons-block" id="consBlock"></div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Card 4: Salary -->
+                    <article class="intel-card card-salary" id="cardSalary">
+                        <div class="card-accent"></div>
+                        <div class="card-header">
+                            <span class="card-icon">💰</span>
+                            <h3>薪资范围</h3>
+                            <span class="card-badge" id="salaryPosition"></span>
+                        </div>
+                        <div class="card-body">
+                            <div class="salary-chart" id="salaryChart"></div>
+                            <p class="salary-note">* 数据综合自招聘平台、社区分享及行业调研，仅供参考</p>
+                        </div>
+                    </article>
+
+                    <!-- Card 5: Interview Questions -->
+                    <article class="intel-card card-interview" id="cardInterview">
+                        <div class="card-accent"></div>
+                        <div class="card-header">
+                            <span class="card-icon">🎯</span>
+                            <h3>常见面试问题</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="questions-list" id="questionsList"></div>
+                        </div>
+                    </article>
+
+                    <!-- Card 6: Quick Summary -->
+                    <article class="intel-card card-summary" id="cardSummary">
+                        <div class="card-accent"></div>
+                        <div class="card-header">
+                            <span class="card-icon">⚡</span>
+                            <h3>一句话总结</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="summary-content" id="summaryContent"></div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Knowledge Base Modal -->
+    <div class="modal-overlay" id="kbModal">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2>📚 自建资料库</h2>
+                <button class="btn-close" id="btnKbClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="kb-section">
+                    <h4>添加 / 编辑公司资料</h4>
+                    <form id="kbForm">
+                        <div class="kb-form-grid">
+                            <input type="text" id="kbName" placeholder="公司名称 *" required>
+                            <input type="text" id="kbNameEn" placeholder="英文名称">
+                            <input type="text" id="kbIndustry" placeholder="所属行业">
+                            <input type="text" id="kbFounded" placeholder="成立年份">
+                            <input type="text" id="kbHQ" placeholder="总部城市">
+                            <input type="text" id="kbEmployees" placeholder="员工规模">
+                        </div>
+                        <textarea id="kbOverview" rows="3" placeholder="公司业务简介"></textarea>
+                        <textarea id="kbFunding" rows="2" placeholder="融资/上市信息"></textarea>
+                        <div class="kb-inline">
+                            <input type="text" id="kbRepScore" placeholder="口碑评分 (0-5)" style="flex:1">
+                            <input type="text" id="kbRepSummary" placeholder="口碑摘要" style="flex:2">
+                        </div>
+                        <div class="kb-inline">
+                            <input type="text" id="kbPros" placeholder="优点 (逗号分隔)" style="flex:1">
+                            <input type="text" id="kbCons" placeholder="缺点 (逗号分隔)" style="flex:1">
+                        </div>
+                        <button type="submit" class="btn-primary">💾 保存到资料库</button>
+                    </form>
+                </div>
+                <div class="kb-section">
+                    <h4>已收录的资料库条目</h4>
+                    <div class="kb-list" id="kbList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Search / 划词 Modal -->
+    <div class="modal-overlay" id="quickSearchModal">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2>🔍 划词查询</h2>
+                <button class="btn-close" id="btnQuickClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="quick-section">
+                    <h4>📌 方式一：浏览器划词书签</h4>
+                    <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:10px;">
+                        将下方按钮拖到浏览器书签栏，之后在任意网页选中公司名称 → 点击书签即可查询。
+                    </p>
+                    <a class="bookmarklet-btn" id="bookmarkletLink" href="javascript:void(0)" draggable="false">
+                        🔍 查公司
+                    </a>
+                    <p style="font-size:0.7rem;color:var(--text-muted);margin-top:8px;">
+                        ⚠️ 如无法拖拽，请右键复制链接，手动创建书签并粘贴URL。
+                    </p>
+                </div>
+                <div class="quick-divider"></div>
+                <div class="quick-section">
+                    <h4>📝 方式二：粘贴文本查询</h4>
+                    <textarea id="quickTextInput" rows="2" placeholder="粘贴或输入公司名称..."></textarea>
+                    <button class="btn-primary" id="btnQuickSubmit" style="margin-top:10px;">⚡ 立即查询</button>
+                </div>
+                <div class="quick-divider"></div>
+                <div class="quick-section" id="quickResultSection" style="display:none;">
+                    <h4>查询结果</h4>
+                    <div class="quick-result" id="quickResultContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LLM Settings Modal -->
+    <div class="modal-overlay" id="llmSettingsModal">
+        <div class="modal-panel modal-sm">
+            <div class="modal-header">
+                <h2>⚙️ 设置</h2>
+                <button class="btn-close" id="btnLlmClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Search Source Section -->
+                <div class="settings-section">
+                    <h4>🔍 搜索源</h4>
+                    <div class="llm-status" id="searchStatus"></div>
+                    <label class="settings-label">Bing Web Search API Key <span class="label-hint">（免费1000次/月）</span></label>
+                    <div class="input-with-icon">
+                        <input type="password" id="bingApiKey" placeholder="留空则使用网页抓取" autocomplete="off">
+                        <button type="button" class="toggle-vis" id="toggleBingVis" title="显示/隐藏">👁️</button>
+                    </div>
+                    <p class="settings-note" style="margin-top:4px;">
+                        <a href="https://portal.azure.com/#create/Microsoft.BingSearch" target="_blank" style="color:var(--accent);">获取免费 Key →</a>
+                        结构化 JSON 结果，比网页抓取精确 10 倍
+                    </p>
+                </div>
+
+                <div class="quick-divider"></div>
+
+                <!-- LLM Section -->
+                <div class="settings-section">
+                    <h4>🧠 LLM 智能提取</h4>
+                    <div class="llm-status" id="llmStatus"></div>
+                    <form id="llmSettingsForm">
+                        <label class="settings-label">API Key</label>
+                        <div class="input-with-icon">
+                            <input type="password" id="llmApiKey" placeholder="sk-xxxxxxxx" autocomplete="off">
+                            <button type="button" class="toggle-vis" id="toggleKeyVis" title="显示/隐藏">👁️</button>
+                        </div>
+                        <label class="settings-label">API Base URL <span class="label-hint">（默认 DeepSeek）</span></label>
+                        <input type="text" id="llmApiBase" placeholder="https://api.deepseek.com/v1">
+                        <label class="settings-label">模型名称</label>
+                        <input type="text" id="llmModel" placeholder="deepseek-chat">
+                        <div class="llm-presets">
+                            <span class="preset-label">快速选择：</span>
+                            <button type="button" class="preset-chip" data-base="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek</button>
+                            <button type="button" class="preset-chip" data-base="https://api.openai.com/v1" data-model="gpt-4o-mini">OpenAI</button>
+                        </div>
+                        <button type="submit" class="btn-primary" style="margin-top:14px;">💾 保存并验证</button>
+                    </form>
+                    <p class="settings-note">
+                        Key 加密存储在本地 config 文件中，不会上传到任何第三方。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div class="modal-overlay" id="aboutModal">
+        <div class="modal-panel modal-sm">
+            <div class="modal-header">
+                <h2>关于 Company Intel</h2>
+                <button class="btn-close" id="btnAboutClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="about-content">
+                    <p><strong>Company Intel</strong> 是一款公司+岗位智能查询工具。</p>
+                    <ul>
+                        <li>🔍 <strong>实时搜索</strong>：输入公司名称和岗位，一键获取多维度信息</li>
+                        <li>📚 <strong>自建资料库</strong>：支持自行添加和维护公司数据</li>
+                        <li>📊 <strong>数据覆盖</strong>：业务速览、融资动态、口碑、薪资、面试题</li>
+                    </ul>
+                    <p class="about-note">内置数据基于公开信息整理，仅供参考。建议结合脉脉、看准网、Glassdoor等渠道交叉验证。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
